@@ -76,7 +76,7 @@ BASIC_COLORS = {
 }
 
 DEFAULT_THEME = "Pink"
-DEFAULT_HEADING = "DEFAULT_HEADING = "💰 Monthly Expense Tracker and Data Visualizer"
+DEFAULT_HEADING = "💰 Monthly Expense Tracker and Data Visualizer"
 
 if "left_color" not in st.session_state:
     st.session_state.left_color = DEFAULT_THEME
