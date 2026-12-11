@@ -883,7 +883,7 @@ with right_col:
                     ),
                 },
             )
-                       export_df = filtered_df.sort_values("Date", ascending=False).copy()
+            export_df = filtered_df.sort_values("Date", ascending=False).copy()
             excel_buffer = io.BytesIO()
             with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
                 export_df.to_excel(writer, index=False, sheet_name="Expenses")
