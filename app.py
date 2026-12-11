@@ -1,4 +1,5 @@
 import datetime
+import io
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -882,13 +883,33 @@ with right_col:
                     ),
                 },
             )
-            st.download_button(
-                label="⬇️ Download Expense CSV",
-                data=filtered_df.sort_values("Date", ascending=False).to_csv(index=False).encode("utf-8"),
-                file_name="monthly_expenses.csv",
-                mime="text/csv",
-                width="stretch",
-            )
+                       export_df = filtered_df.sort_values("Date", ascending=False).copy()
+            excel_buffer = io.BytesIO()
+            with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
+                export_df.to_excel(writer, index=False, sheet_name="Expenses")
+                ws = writer.sheets["Expenses"]
+                ws.column_dimensions["A"].width = 14  # Prevents ######## on Date
+                ws.column_dimensions["B"].width = 28  # Item Name
+                ws.column_dimensions["C"].width = 16  # Category
+                ws.column_dimensions["D"].width = 14  # Amount
+
+            col_csv, col_xlsx = st.columns(2)
+            with col_csv:
+                st.download_button(
+                    label="⬇️ Download CSV",
+                    data=export_df.to_csv(index=False).encode("utf-8"),
+                    file_name="monthly_expenses.csv",
+                    mime="text/csv",
+                    width="stretch",
+                )
+            with col_xlsx:
+                st.download_button(
+                    label="⬇️ Download Excel",
+                    data=excel_buffer.getvalue(),
+                    file_name="monthly_expenses.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    width="stretch",
+                )
         with tab2:
             st.caption("Double-click any cell to edit, or select a row and press Delete.")
             display_edit_df = df_all.sort_values("Date", ascending=False).reset_index(drop=True)
